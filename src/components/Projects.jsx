@@ -3,7 +3,7 @@ import { projects } from '../data/projects.js';
 
 export function Shot({ project, tall = false }) {
   return (
-    <div className={`shot${tall ? ' shot--tall' : ''}`} style={{ background: project.tint }}>
+    <div className={`shot${tall ? ' shot--tall' : ''}${project.imageStyle === 'phone' ? ' shot--phone' : ''}`} style={{ background: project.tint }}>
       {project.image && <img src={project.image} alt={`Captura de ${project.name}`} />}
     </div>
   );

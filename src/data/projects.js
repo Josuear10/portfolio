@@ -5,8 +5,8 @@ export const projects = [
     kind: 'IA · Web',
     tint: '#E8EDF7',
     image: '/projects/kiwi/inicio.webp',
-    summary: 'Asistente de IA impulsado por Claude Opus 5.5, con cuentas, historial y memoria por conversación.',
-    tagline: 'Un asistente de IA donde puedes preguntar lo que quieras y retomar cualquier conversación donde la dejaste.',
+    summary: 'Asistente de IA impulsado por Claude Opus 5.5. Inicias sesión, preguntas lo que quieras y Kiwi recuerda cada conversación para que la retomes después, con tu historial guardado de forma privada.',
+    tagline: 'Un asistente de IA conectado a Claude Opus 5.5 para aprender un tema nuevo, pedir ideas, resumir textos o redactar mensajes. Cada conversación se guarda en tu cuenta, así que Kiwi recuerda el contexto y puedes retomarla cuando quieras, desde cualquier dispositivo.',
     tech: ['Python', 'FastAPI', 'Claude Opus 5.5', 'Supabase', 'PostgreSQL', 'Render'],
     demo: null,
     repo: null,
@@ -27,7 +27,7 @@ export const projects = [
       ],
     },
     origin:
-      'Kiwi nació de una pregunta concreta: ¿cómo consume un servicio web un modelo de lenguaje como Claude? Para responderla construí un asistente completo, de punta a punta: un backend en Python que se autentica ante la API de Anthropic con una API key, envía el historial de cada conversación a Claude Opus 5.5 y guarda las respuestas en PostgreSQL, con cuentas de usuario protegidas por Supabase. Más que un chat, es un laboratorio para entender cómo se integra la IA en una aplicación real y segura.',
+      'Kiwi no nació en una lluvia de ideas: nació una tarde de estudio. Mi novia estaba frustrada frente a sus apuntes y le pregunté por qué no se apoyaba en una IA para estudiar. Yo justo estaba haciendo una certificación de Claude Code y aprendiendo a llamar las APIs de Anthropic y OpenAI con mis propias API keys, así que pensé: ¿y si en lugar de recomendarle una, le construyo la suya? Así empezó Kiwi, un asistente hecho para ella, con su cuenta, su historial y memoria en cada conversación. Al final, Kiwi es la suma de dos personas con ganas de aprender: ella, a estudiar con una mejor herramienta; yo, a llevar la IA de la teoría a una aplicación real.',
     diagram: {
       row: [
         { name: 'Usuario', note: 'Chat web' },
@@ -36,12 +36,15 @@ export const projects = [
       ],
       below: { name: 'Supabase', note: 'Auth (JWT y correos) · PostgreSQL' },
     },
+    flowLayout: 'steps',
     flow: [
-      ['Inicia sesión', 'Supabase Auth valida la cuenta, envía los correos de acceso y entrega un JWT.'],
-      ['Envía su pregunta', 'El navegador manda el mensaje a FastAPI en Render junto con el JWT.'],
-      ['Valida y arma el contexto', 'El servidor verifica el JWT con Supabase y recupera el historial de esa conversación.'],
-      ['Consulta al modelo', 'Python llama a la API de Anthropic con la API key y Claude Opus 5.5 genera la respuesta.'],
-      ['Guarda y responde', 'La pregunta y la respuesta se guardan en PostgreSQL y Kiwi muestra la respuesta al usuario.'],
+      ['Inicia sesión', 'En el navegador, `supabase-js` autentica al usuario con Supabase Auth (solo cuentas con el correo confirmado) y recibe un JWT de acceso.'],
+      ['Envía la pregunta', 'El chat hace `POST /api/chat` a FastAPI en Render con el header `Authorization: Bearer <JWT>` y un `conversation_id` opcional. Pydantic valida el cuerpo y rechaza preguntas de más de 10,000 caracteres.'],
+      ['Verifica la sesión', 'Una dependencia de FastAPI valida el token contra `/auth/v1/user` de Supabase. Si es inválido o venció, responde 401 antes de tocar la base de datos.'],
+      ['Recupera el contexto', 'Con el mismo JWT, la API de PostgREST devuelve los últimos 40 mensajes de la conversación. Row Level Security solo deja ver filas del usuario: una conversación ajena responde 404 antes de pagar una consulta al modelo.'],
+      ['Consulta a Claude', 'El SDK de Anthropic envía el historial a la Messages API con el modelo `claude-opus-5-5`. Errores como límite de solicitudes (429), modelo no disponible (5xx) o API key inválida se traducen a mensajes en español.'],
+      ['Guarda el intercambio', 'Si la conversación es nueva, se crea con un título tomado de la pregunta. Pregunta y respuesta se insertan en `messages` con un solo INSERT: se guardan las dos o ninguna, y `user_id` lo llena la base de datos con `auth.uid()`.'],
+      ['Muestra la respuesta', 'FastAPI responde `{ response, conversation_id }` y el navegador convierte el Markdown con `marked` y lo limpia con `DOMPurify` antes de mostrarlo.'],
     ],
     database: {
       tables: [
@@ -258,33 +261,112 @@ export const projects = [
     name: 'Dots',
     kind: 'Móvil · iOS',
     tint: '#F7F7F9',
-    image: null,
-    summary: 'App nativa de hábitos: cada día cumplido es un punto. Rachas, notas diarias y vistas por semana, mes y año.',
+    image: '/projects/dots/inicio.webp',
+    imageStyle: 'phone',
+    summary: 'App nativa de hábitos: cada día cumplido es un punto. Rachas, notas diarias, recordatorios y vistas por semana, mes y año.',
     tagline: 'Una app minimalista de hábitos donde cada día cumplido se convierte en un punto.',
-    tech: ['Swift', 'SwiftUI', 'SwiftData'],
+    tech: ['Swift', 'SwiftUI', 'SwiftData', 'UserNotifications', 'Swift Testing'],
     demo: null,
     repo: null,
     meta: [
-      ['Rol', ''],
-      ['Duración', ''],
+      ['Plataforma', 'iOS 26 · nativa'],
       ['Stack', 'Swift · SwiftUI · SwiftData'],
-      ['Estado', ''],
+      ['Datos', 'Locales, en el dispositivo'],
+      ['Pruebas', '84 pruebas con Swift Testing'],
     ],
-    origin: '',
-    architecture: [
-      { name: 'SwiftUI', note: 'Vistas: inicio, cuadrícula de dots, notas' },
-      { name: 'Modelos', note: 'Habit y Completion con SwiftData', primary: true },
-      [
-        { name: 'Rachas', note: 'Cálculo de días consecutivos', tinted: true },
-        { name: 'Periodos', note: 'Semana, mes y año' },
+    media: {
+      portrait: true,
+      preview: 4,
+      gallery: [
+        { src: '/projects/dots/inicio.webp', alt: 'Pantalla principal con el progreso del día y la semana de cada hábito' },
+        { src: '/projects/dots/nuevo-habito.webp', alt: 'Crear un hábito eligiendo sus días y un recordatorio' },
+        { src: '/projects/dots/semana.webp', alt: 'Dashboard semanal con racha actual y mejor racha' },
+        { src: '/projects/dots/mes.webp', alt: 'Dashboard mensual de un hábito' },
+        { src: '/projects/dots/anio.webp', alt: 'Dashboard anual con todos los días del año' },
+        { src: '/projects/dots/ajustes.webp', alt: 'Ajustes de apariencia, color y registro' },
+        { src: '/projects/dots/oscuro.webp', alt: 'Pantalla principal en modo oscuro' },
       ],
+    },
+    playground: 'dots',
+    origin:
+      'Soy de los que llevan la cuenta de todo: lo que hago, lo que dejo de hacer y cuántos días seguidos llevo haciéndolo. Aun así, más de una vez intenté construir un hábito nuevo y lo dejé a medio camino. Me di cuenta de que lo que sí me mantenía constante era no querer romper una racha, porque ¿quién quiere perderla, y más cuando ya lleva varios días? De ahí nació Dots: una app donde cada día cumplido es un punto y la racha es la que te empuja a volver mañana. Como me gusta lo minimalista, la hice con lo justo: marcar el día, ver tus puntos y cuidar tu racha, con colores sobrios donde lo único que resalta es tu progreso.',
+    device: {
+      title: 'Todo ocurre dentro del iPhone',
+      launch: [
+        { name: 'Acceder a la app', note: 'iOS abre Dots.app' },
+        { name: 'Iniciar DotsApp', note: 'Abrir la base de datos', variant: 'primary' },
+        { name: 'Mostrar el inicio', note: 'Listar los hábitos del usuario' },
+      ],
+      sandbox: {
+        title: 'Espacio privado de Dots',
+        layers: [
+          { name: 'Pantallas', tag: 'SwiftUI', note: 'Mostrar la información y recibir los toques', items: ['HomeView', 'DotsGrid', 'SettingsView'] },
+          { name: 'Lógica', tag: 'Swift', note: 'Calcular rachas y avisos', items: ['Habit', 'ReminderScheduler'] },
+          { name: 'Datos', tag: 'SwiftData', note: 'Guardar y leer los hábitos', items: ['ModelContext'], variant: 'tinted' },
+        ],
+        files: [
+          ['default.store', 'Base de datos SQLite: hábitos, días y notas'],
+          ['Preferencias', 'Tema y ajustes (UserDefaults)'],
+        ],
+        note: 'Sin servidor ni iCloud: los datos nunca salen del teléfono.',
+      },
+      system: {
+        title: 'iOS',
+        from: ['ReminderScheduler', 'programar avisos'],
+        items: [
+          ['Centro de notificaciones', 'Guarda los avisos y los lanza a su hora, aunque Dots esté cerrada.'],
+        ],
+      },
+    },
+    flow: [
+      ['Abrir la app', 'iOS carga la app y SwiftData abre la base de datos SQLite guardada en el teléfono.'],
+      ['Cargar los hábitos', '@Query lee los hábitos y la pantalla se actualiza sola cuando cambian.'],
+      ['Marcar un día', 'Se guarda un registro con la fecha y la racha se recalcula al instante.'],
+      ['Recibir el aviso', 'Dots programa avisos en iOS con la racha actual del usuario, por ejemplo: "No pierdas tu racha de 12 días".'],
     ],
-    decisions: [
-      ['SwiftData', 'Cada hábito guarda sus días cumplidos; al borrar un hábito se borran sus días en cascada.'],
-      ['Rachas', ''],
-      ['Diseño minimalista', 'Interfaz en blanco y negro donde el progreso es lo único que destaca.'],
+    database: {
+      tables: [
+        {
+          name: 'Habit',
+          note: 'Un hábito, por ejemplo "Ir al gym"',
+          columns: [
+            ['name', 'String', ''],
+            ['createdAt', 'Date', 'Date.now'],
+            ['order', 'Int', 'posición en la lista'],
+            ['scheduleMask', 'Int', '127 = todos los días'],
+            ['reminderEnabled', 'Bool', 'false'],
+            ['reminderHour / Minute', 'Int', '9:00'],
+            ['reminderID', 'String', 'UUID estable', true],
+            ['completions', '[Completion]', 'cascade'],
+          ],
+        },
+        {
+          name: 'Completion',
+          note: 'Un día cumplido: un dot relleno',
+          columns: [
+            ['day', 'Date', 'inicio del día', true],
+            ['note', 'String', 'nota opcional'],
+            ['habit', 'Habit?', 'relación inversa'],
+          ],
+        },
+      ],
+      relations: [
+        'Habit 1 ─ N Completion: cada día cumplido pertenece a un hábito.',
+        'Al borrar un Habit se borran en cascada sus días y sus notas.',
+      ],
+      points: [
+        ['Solo se guarda lo que pasó', 'Un Completion existe únicamente para los días cumplidos. Las rachas, los resúmenes y los niveles de color no se guardan: se calculan a partir de esos días, así nunca quedan desincronizados.'],
+        ['Días de la semana en un entero', 'Los días programados se guardan como una máscara de bits de 7 bits (bit 0 = domingo). 127 significa todos los días, y una máscara vacía o inválida se trata igual, así un hábito nunca se queda sin días.'],
+        ['Fechas normalizadas', 'Cada día se guarda al inicio del día del calendario del usuario, de modo que comparar, buscar y contar días es comparar fechas exactas y no rangos de horas.'],
+        ['Migraciones sin dolor', 'Todas las propiedades tienen valor por defecto. Cuando se agregaron los días programados y los recordatorios, los hábitos que ya existían tomaron "todos los días" y "sin aviso" sin escribir una migración.'],
+      ],
+    },
+    learned: [
+      ['Persistencia con SwiftData', 'Modelar entidades con @Model, relacionarlas con borrado en cascada y dejar que @Query mantenga la interfaz al día sin código extra.'],
+      ['Las fechas son más difíciles de lo que parecen', 'Normalizar al inicio del día, respetar el primer día de la semana de cada región y mostrar todo en español sin perder el formato de 12 o 24 horas del usuario.'],
+      ['Notificaciones locales en iOS', 'Pedir permiso, programar avisos con UNCalendarNotificationTrigger, mostrarlos con la app abierta y trabajar dentro del límite de avisos pendientes.'],
+      ['Diseñar para que sea fácil de probar', 'Separar la lógica de la vista y abstraer servicios del sistema detrás de protocolos permitió cubrir rachas, horarios, recordatorios y ajustes con 84 pruebas.'],
     ],
-    learned: '',
   },
 ];
 

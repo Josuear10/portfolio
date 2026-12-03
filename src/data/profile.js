@@ -15,9 +15,9 @@ export const profile = {
   about: [
     '¡Hola! Soy Josué, ingeniero en sistemas de Guatemala. Hoy trabajo en el mundo fintech: integro software dentro de entidades financieras, hago testeo de APIs, valido y doy seguimiento a errores, integro desarrollos personalizados para cada cliente y creo reglas para detectar fraude.',
     'Actualmente me encuentro muy fascinado por los avances en inteligencia artificial, por lo que estoy dedicando tiempo a aprender sobre ellos, como entrenar LLMs, agentes en la nube, crear skills y AWS.',
-    'Algo sobre mí: mi color favorito es el azul marino, por eso esta página está inspirada en ese color. Me gusta el fútbol, sigo la Fórmula 1 y, cuando puedo, me escapo a hacer hikes para conectar con la naturaleza.',
+    'Algo sobre mí: mi color favorito es el azul marino, por eso esta página está inspirada en ese color. Me gusta el fútbol, sigo la Fórmula 1, me encantan los perfumes y, cuando puedo, me escapo a hacer hikes para conectar con la naturaleza.',
   ],
-  interests: ['Fútbol', 'Fórmula 1', 'Hiking'],
+  interests: ['Fútbol', 'Cristiano Ronaldo', 'Fórmula 1', 'Verstappen', 'Hiking'],
 };
 
 export const experience = [

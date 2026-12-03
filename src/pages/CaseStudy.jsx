@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import DotsPlayground from '../components/DotsPlayground.jsx';
 import Lightbox from '../components/Lightbox.jsx';
 import Nav from '../components/Nav.jsx';
 import { Shot } from '../components/Projects.jsx';
@@ -45,11 +46,11 @@ function Diagram({ diagram }) {
   );
 }
 
-function Gallery({ images, preview, onOpen }) {
+function Gallery({ images, preview, portrait = false, onOpen }) {
   const visible = preview ? images.slice(0, preview) : images;
   const hidden = images.length - visible.length;
   return (
-    <div className="gallery">
+    <div className={`gallery${portrait ? ' gallery--portrait' : ''}`}>
       {visible.map((img, i) => {
         const more = hidden > 0 && i === visible.length - 1;
         return (
@@ -75,6 +76,74 @@ function Gallery({ images, preview, onOpen }) {
   );
 }
 
+function DeviceDiagram({ device }) {
+  const { launch, sandbox, system } = device;
+  return (
+    <div className="device">
+      <p className="device__title">{device.title}</p>
+
+      <div className="device__launch">
+        {launch.map((node, i) => (
+          <Fragment key={node.name}>
+            {i > 0 && <Arrow />}
+            <Node node={node} variant={node.variant ? `node--${node.variant}` : ''} />
+          </Fragment>
+        ))}
+      </div>
+
+      <div className="device__body">
+        <div className="device__zone device__zone--sandbox">
+          <strong className="device__zone-title">{sandbox.title}</strong>
+          {sandbox.layers.map((layer, i) => (
+            <Fragment key={layer.name}>
+              {i > 0 && <Arrow vertical />}
+              <div className={`layer${layer.variant ? ` layer--${layer.variant}` : ''}`}>
+                <div className="layer__text">
+                  <strong>{layer.name} <span>· {layer.tag}</span></strong>
+                  <p>{layer.note}</p>
+                </div>
+                <div className="layer__chips">
+                  {layer.items.map((name) => <code key={name}>{name}</code>)}
+                </div>
+              </div>
+            </Fragment>
+          ))}
+          <Arrow vertical />
+          <ul className="files" aria-label="Archivos en el teléfono">
+            {sandbox.files.map(([name, note]) => (
+              <li key={name}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4" /></svg>
+                <div>
+                  <code>{name}</code>
+                  <span>{note}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="device__note">{sandbox.note}</p>
+        </div>
+
+        <div className="device__zone device__zone--system">
+          <strong className="device__zone-title">{system.title}</strong>
+          {system.from && (
+            <div className="bridge">
+              <code>{system.from[0]}</code>
+              <span>{system.from[1]}</span>
+              <svg className="flow-arrow flow-arrow--v" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 12h30m-5-5 5 5-5 5" /></svg>
+            </div>
+          )}
+          {system.items.map(([name, note]) => (
+            <div key={name} className="node">
+              <strong>{name}</strong>
+              <span>{note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function LegacyArchitecture({ steps }) {
   return (
     <div className="card arch">
@@ -93,6 +162,25 @@ function LegacyArchitecture({ steps }) {
         </div>
       ))}
     </div>
+  );
+}
+
+function RichText({ text }) {
+  return text.split(/(`[^`]+`)/).map((part, i) =>
+    part.startsWith('`') && part.endsWith('`') ? <code key={i}>{part.slice(1, -1)}</code> : part,
+  );
+}
+
+function Flow({ steps, layout }) {
+  return (
+    <ol className={`flow${layout === 'steps' ? ' flow--steps' : ''}`}>
+      {steps.map(([title, text]) => (
+        <li key={title}>
+          <strong>{title}</strong>
+          <span><RichText text={text} /></span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -149,10 +237,20 @@ export default function CaseStudy() {
                 aria-label={`Demo de ${project.name}`}
               />
             )}
-            {gallery.length > 0 && <Gallery images={gallery} preview={project.media.preview} onOpen={setOpen} />}
+            {gallery.length > 0 && <Gallery images={gallery} preview={project.media.preview} portrait={project.media.portrait} onOpen={setOpen} />}
           </div>
         ) : (
           <Shot project={project} tall />
+        )}
+
+        {project.playground === 'dots' && (
+          <section className="cs-block">
+            <div className="cs-block__head">
+              <h2>Pruébalo</h2>
+              <p>Cambia el tema, el modo claro u oscuro y el largo de la racha para ver cómo se transforma la pantalla principal de Dots.</p>
+            </div>
+            <DotsPlayground />
+          </section>
         )}
 
         <section className="cs-split">
@@ -162,19 +260,15 @@ export default function CaseStudy() {
 
         <section className="cs-block">
           <h2>Arquitectura</h2>
-          {project.diagram ? (
+          {project.device ? (
+            <div className="card arch-card">
+              <DeviceDiagram device={project.device} />
+              {project.flow?.length > 0 && <Flow steps={project.flow} layout={project.flowLayout} />}
+            </div>
+          ) : project.diagram ? (
             <div className="card arch-card">
               <Diagram diagram={project.diagram} />
-              {project.flow?.length > 0 && (
-                <ol className="flow">
-                  {project.flow.map(([title, text]) => (
-                    <li key={title}>
-                      <strong>{title}</strong>
-                      <span>{text}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
+              {project.flow?.length > 0 && <Flow steps={project.flow} layout={project.flowLayout} />}
             </div>
           ) : (
             <LegacyArchitecture steps={project.architecture} />
@@ -221,17 +315,19 @@ export default function CaseStudy() {
           </section>
         )}
 
-        <section className="cs-block">
-          <h2>Decisiones técnicas</h2>
-          <div className={gridClass(project.decisions)}>
-            {project.decisions.map(([title, text]) => (
-              <div key={title} className="card decision">
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {project.decisions?.length > 0 && (
+          <section className="cs-block">
+            <h2>Decisiones técnicas</h2>
+            <div className={gridClass(project.decisions)}>
+              {project.decisions.map(([title, text]) => (
+                <div key={title} className="card decision">
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="cs-split">
           <h2>Qué aprendí</h2>
