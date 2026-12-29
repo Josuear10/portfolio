@@ -25,6 +25,3 @@ export const experience = [
   { title: 'Freelance Projects', meta: 'Desde 2024 · Landing pages y sistemas web' },
   { title: 'Ingeniería en Sistemas', meta: '2021 – 2025 · Universidad Mariano Gálvez' },
 ];
-
-export const streakDays = [];
-export const streakLabel = '';

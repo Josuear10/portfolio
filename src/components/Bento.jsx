@@ -1,25 +1,7 @@
-import { experience, profile, streakDays, streakLabel } from '../data/profile.js';
-
-function buildDots() {
-  const total = 105;
-  if (streakDays.length) {
-    const done = new Set(streakDays);
-    const today = new Date();
-    return Array.from({ length: total }, (_, i) => {
-      const d = new Date(today);
-      d.setDate(today.getDate() - (total - 1 - i));
-      return done.has(d.toISOString().slice(0, 10)) ? 'on' : 'off';
-    });
-  }
-  return Array.from({ length: total }, (_, i) => {
-    if (i > 96) return 'future';
-    const on = (i * 7 + 3) % 5 !== 0 && i % 11 !== 0 && i % 13 !== 4;
-    return on ? (i % 9 === 0 ? 'soft' : 'on') : 'off';
-  });
-}
+import { experience, profile } from '../data/profile.js';
+import Constancia from './Constancia.jsx';
 
 export default function Bento() {
-  const dots = buildDots();
   return (
     <section className="bento">
       <div className="card">
@@ -34,18 +16,7 @@ export default function Bento() {
         </ol>
       </div>
 
-      <div className="card">
-        <span className="tag">Constancia</span>
-        <div className="dots" aria-hidden="true">
-          {dots.map((state, i) => (
-            <span key={i} className={`dot dot--${state}`} />
-          ))}
-        </div>
-        <div className="dots__legend">
-          <span>Cada punto, un día construyendo</span>
-          {streakLabel && <strong>{streakLabel}</strong>}
-        </div>
-      </div>
+      <Constancia />
 
       <div className="card card--accent">
         <span className="tag tag--glass">Ahora mismo</span>
