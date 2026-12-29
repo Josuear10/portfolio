@@ -272,7 +272,6 @@ export const projects = [
       ['Plataforma', 'iOS 26 · nativa'],
       ['Stack', 'Swift · SwiftUI · SwiftData'],
       ['Datos', 'Locales, en el dispositivo'],
-      ['Pruebas', '84 pruebas con Swift Testing'],
     ],
     media: {
       portrait: true,
