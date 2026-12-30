@@ -29,7 +29,7 @@ export default function Constancia() {
 
   return (
     <div className="card">
-      <span className="tag">Constancia</span>
+      <span className="tag">Contribuciones</span>
       <div
         className="dots"
         role="img"
