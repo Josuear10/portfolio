@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useLanguage } from '../i18n.jsx';
 
 function Icon({ d }) {
   return (
@@ -10,6 +11,7 @@ function Icon({ d }) {
 }
 
 export default function Lightbox({ images, index, onChange, onClose }) {
+  const { t } = useLanguage();
   const closeRef = useRef(null);
   const touchX = useRef(null);
   const total = images.length;
@@ -57,14 +59,14 @@ export default function Lightbox({ images, index, onChange, onClose }) {
       className="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label="Galería de imágenes"
+      aria-label={t.lightbox.label}
       onClick={onClose}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
       <div className="lightbox__bar" onClick={(e) => e.stopPropagation()}>
         <span className="lightbox__count">{index + 1} / {total}</span>
-        <button ref={closeRef} type="button" className="lightbox__btn" onClick={onClose} aria-label="Cerrar">
+        <button ref={closeRef} type="button" className="lightbox__btn" onClick={onClose} aria-label={t.lightbox.close}>
           <Icon d="M6 6l12 12M18 6 6 18" />
         </button>
       </div>
@@ -79,7 +81,7 @@ export default function Lightbox({ images, index, onChange, onClose }) {
             type="button"
             className="lightbox__btn lightbox__nav lightbox__nav--prev"
             onClick={(e) => { e.stopPropagation(); go(-1); }}
-            aria-label="Imagen anterior"
+            aria-label={t.lightbox.previous}
           >
             <Icon d="M15 5l-7 7 7 7" />
           </button>
@@ -87,7 +89,7 @@ export default function Lightbox({ images, index, onChange, onClose }) {
             type="button"
             className="lightbox__btn lightbox__nav lightbox__nav--next"
             onClick={(e) => { e.stopPropagation(); go(1); }}
-            aria-label="Imagen siguiente"
+            aria-label={t.lightbox.next}
           >
             <Icon d="M9 5l7 7-7 7" />
           </button>
@@ -98,7 +100,7 @@ export default function Lightbox({ images, index, onChange, onClose }) {
                 type="button"
                 className={`lightbox__thumb${i === index ? ' is-active' : ''}`}
                 onClick={() => onChange(i)}
-                aria-label={`Ver imagen ${i + 1}`}
+                aria-label={t.lightbox.view(i + 1)}
                 aria-current={i === index}
               >
                 <img src={img.src} alt="" />

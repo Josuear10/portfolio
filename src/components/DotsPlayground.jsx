@@ -1,58 +1,52 @@
 import { useState } from 'react';
+import { useLanguage } from '../i18n.jsx';
 
 const THEMES = [
   {
     id: 'classic',
-    name: 'Clásico',
     light: { ink: '#111111', bg: '#FFFFFF', streak: ['#FFC83D', '#FF8A00', '#FF3B30', '#FF2D78', '#A445FF'] },
     dark: { ink: '#F2F2F2', bg: '#0B0B0C', streak: ['#FFC83D', '#FF8A00', '#FF3B30', '#FF2D78', '#A445FF'] },
   },
   {
     id: 'pink',
-    name: 'Rosa',
     light: { ink: '#C2185B', bg: '#FFF7FA', streak: ['#FFB3CD', '#FF8AB3', '#F25C93', '#D63A75', '#A61E55'] },
     dark: { ink: '#FF8FB8', bg: '#170D12', streak: ['#FFB3CD', '#FF8AB3', '#F25C93', '#D63A75', '#A61E55'] },
   },
   {
     id: 'ocean',
-    name: 'Océano',
     light: { ink: '#1D5FBF', bg: '#F6F9FF', streak: ['#A9D2FF', '#74B3FF', '#3D8EF0', '#1D66D1', '#123F8C'] },
     dark: { ink: '#8DB8FF', bg: '#0B1018', streak: ['#A9D2FF', '#74B3FF', '#3D8EF0', '#1D66D1', '#123F8C'] },
   },
   {
     id: 'sage',
-    name: 'Salvia',
     light: { ink: '#2E6B4F', bg: '#F6FAF7', streak: ['#B8E3C8', '#86CFA4', '#4FAE7E', '#2E8A5E', '#1B5E3F'] },
     dark: { ink: '#8FD1B0', bg: '#0C1410', streak: ['#B8E3C8', '#86CFA4', '#4FAE7E', '#2E8A5E', '#1B5E3F'] },
   },
   {
     id: 'lavender',
-    name: 'Lavanda',
     light: { ink: '#6A4BC4', bg: '#F9F7FF', streak: ['#D4C6FF', '#B49CFF', '#9070F0', '#6E4BD8', '#4B2C9E'] },
     dark: { ink: '#B9A4FF', bg: '#110E1A', streak: ['#D4C6FF', '#B49CFF', '#9070F0', '#6E4BD8', '#4B2C9E'] },
   },
   {
     id: 'mono',
-    name: 'Monocromo',
     light: { ink: '#000000', bg: '#FAFAFA', streak: ['#9E9E9E', '#7A7A7A', '#575757', '#2E2E2E', '#000000'], inactive: '#D4D4D4' },
     dark: { ink: '#FFFFFF', bg: '#000000', streak: ['#8A8A8A', '#A8A8A8', '#C6C6C6', '#E3E3E3', '#FFFFFF'], inactive: '#3A3A3A' },
   },
 ];
 
 const LEVELS = [
-  { label: '1 – 6 días', streak: 3 },
+  { streak: 3 },
   { label: '7 – 29', streak: 12 },
   { label: '30 – 99', streak: 45 },
   { label: '100 – 364', streak: 150 },
   { label: '365+', streak: 400 },
 ];
 
-const DAYS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 const TODAY = 3;
 
 const HABITS = [
-  { name: 'Gym', week: [true, false, true, null, null, null, null], note: 2, offset: -1 },
-  { name: 'Estudiar', week: [false, true, true, null, null, null, null], reminder: '20:00', offset: 0 },
+  { id: 'gym', week: [true, false, true, null, null, null, null], note: 2, offset: -1 },
+  { id: 'study', week: [false, true, true, null, null, null, null], reminder: '20:00', offset: 0 },
 ];
 
 function luminance(hex) {
@@ -85,12 +79,13 @@ function Flame({ color }) {
 }
 
 export default function DotsPlayground() {
+  const { t } = useLanguage();
   const [themeId, setThemeId] = useState('classic');
   const [dark, setDark] = useState(false);
   const [level, setLevel] = useState(0);
   const [done, setDone] = useState([true, true]);
 
-  const theme = THEMES.find((t) => t.id === themeId);
+  const theme = THEMES.find((item) => item.id === themeId);
   const p = theme[dark ? 'dark' : 'light'];
   const inactive = p.inactive ?? '#C7C7CC';
   const surface = alpha(p.ink, 0.06);
@@ -102,28 +97,28 @@ export default function DotsPlayground() {
     <div className="dp">
       <div className="dp__controls">
         <div>
-          <p className="dp__label">Apariencia</p>
-          <div className="dp__segment" role="group" aria-label="Apariencia">
-            <button type="button" aria-pressed={!dark} className={!dark ? 'is-on' : ''} onClick={() => setDark(false)}>Claro</button>
-            <button type="button" aria-pressed={dark} className={dark ? 'is-on' : ''} onClick={() => setDark(true)}>Oscuro</button>
+          <p className="dp__label">{t.dots.appearance}</p>
+          <div className="dp__segment" role="group" aria-label={t.dots.appearance}>
+            <button type="button" aria-pressed={!dark} className={!dark ? 'is-on' : ''} onClick={() => setDark(false)}>{t.dots.light}</button>
+            <button type="button" aria-pressed={dark} className={dark ? 'is-on' : ''} onClick={() => setDark(true)}>{t.dots.dark}</button>
           </div>
         </div>
 
         <div>
-          <p className="dp__label">Color</p>
+          <p className="dp__label">{t.dots.color}</p>
           <ul className="dp__themes">
-            {THEMES.map((t) => {
-              const tp = t[dark ? 'dark' : 'light'];
+            {THEMES.map((item) => {
+              const tp = item[dark ? 'dark' : 'light'];
               return (
-                <li key={t.id}>
+                <li key={item.id}>
                   <button
                     type="button"
-                    className={`dp__theme${t.id === themeId ? ' is-on' : ''}`}
-                    onClick={() => setThemeId(t.id)}
-                    aria-pressed={t.id === themeId}
+                    className={`dp__theme${item.id === themeId ? ' is-on' : ''}`}
+                    onClick={() => setThemeId(item.id)}
+                    aria-pressed={item.id === themeId}
                   >
-                    <span className="dp__swatch" style={{ background: t.light.ink }} />
-                    <span className="dp__theme-name">{t.name}</span>
+                    <span className="dp__swatch" style={{ background: item.light.ink }} />
+                    <span className="dp__theme-name">{t.dots.themes[item.id]}</span>
                     <span className="dp__scale" aria-hidden="true">
                       {tp.streak.map((c) => <i key={c} style={{ background: c }} />)}
                     </span>
@@ -135,22 +130,22 @@ export default function DotsPlayground() {
         </div>
 
         <div>
-          <p className="dp__label">Días de racha</p>
-          <div className="dp__levels" role="group" aria-label="Días de racha">
+          <p className="dp__label">{t.dots.streakDays}</p>
+          <div className="dp__levels" role="group" aria-label={t.dots.streakDays}>
             {LEVELS.map((l, i) => (
               <button
-                key={l.label}
+                key={l.streak}
                 type="button"
                 className={i === level ? 'is-on' : ''}
                 aria-pressed={i === level}
                 onClick={() => setLevel(i)}
               >
                 <i style={{ background: p.streak[i] }} />
-                {l.label}
+                {l.label ?? t.dots.firstLevel}
               </button>
             ))}
           </div>
-          <p className="dp__hint">Los dots cambian de color mientras más larga es tu racha. Toca el check de un hábito para marcarlo.</p>
+          <p className="dp__hint">{t.dots.hint}</p>
         </div>
       </div>
 
@@ -172,12 +167,12 @@ export default function DotsPlayground() {
           </div>
 
           <p className="dp__title">Dots</p>
-          <p className="dp__date">Miércoles, 2 de diciembre</p>
+          <p className="dp__date">{t.dots.date}</p>
 
           <div className="dp__card dp__summary" style={{ background: surface }}>
             <div className="dp__summary-row">
-              <strong>{completed} de 2 completados</strong>
-              <span>{completed === 2 ? '¡Día perfecto!' : `Faltan ${2 - completed}`}</span>
+              <strong>{t.dots.completed(completed)}</strong>
+              <span>{completed === 2 ? t.dots.perfect : t.dots.left(2 - completed)}</span>
             </div>
             <div className="dp__bar" style={{ background: alpha(p.ink, 0.1) }}>
               <span style={{ width: `${(completed / 2) * 100}%`, background: p.ink }} />
@@ -185,6 +180,7 @@ export default function DotsPlayground() {
           </div>
 
           {HABITS.map((h, i) => {
+            const name = t.dots.habits[h.id];
             const base = LEVELS[level].streak + h.offset;
             const streak = done[i] ? base : base - 1;
             const fill = p.streak[level];
@@ -192,13 +188,13 @@ export default function DotsPlayground() {
             const week = [...h.week];
             week[TODAY] = done[i];
             return (
-              <div key={h.name} className="dp__card dp__habit" style={{ background: surface }}>
+              <div key={h.id} className="dp__card dp__habit" style={{ background: surface }}>
                 <div className="dp__habit-head">
                   <div>
-                    <strong className="dp__habit-name">{h.name}</strong>
+                    <strong className="dp__habit-name">{name}</strong>
                     <span className="dp__habit-meta">
                       <Flame color={done[i] ? fill : inactive} />
-                      <span>{streak} {streak === 1 ? 'día' : 'días'} de racha</span>
+                      <span>{t.dots.streak(streak)}</span>
                       {h.reminder && (
                         <>
                           <svg viewBox="0 0 24 24" width="13" height="13" className="dp__bell" aria-hidden="true"><path d="M12 2.5a6 6 0 0 0-6 6v3.6L4 16.5h16l-2-4.4V8.5a6 6 0 0 0-6-6Zm-2.6 15.5a2.6 2.6 0 0 0 5.2 0Z" /></svg>
@@ -212,14 +208,14 @@ export default function DotsPlayground() {
                     className="dp__check"
                     onClick={() => toggle(i)}
                     aria-pressed={done[i]}
-                    aria-label={`Marcar ${h.name} como ${done[i] ? 'pendiente' : 'completado'}`}
+                    aria-label={t.dots.mark(name, done[i])}
                     style={done[i] ? { background: fill, color: check } : { boxShadow: `inset 0 0 0 2.5px ${p.ink}`, color: 'transparent' }}
                   >
                     <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
                   </button>
                 </div>
                 <div className="dp__week">
-                  {DAYS.map((d, j) => {
+                  {t.dots.days.map((d, j) => {
                     const filled = week[j] === true;
                     const future = j > TODAY;
                     const style = filled

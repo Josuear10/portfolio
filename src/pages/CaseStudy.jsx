@@ -4,7 +4,7 @@ import DotsPlayground from '../components/DotsPlayground.jsx';
 import Lightbox from '../components/Lightbox.jsx';
 import Nav from '../components/Nav.jsx';
 import { Shot } from '../components/Projects.jsx';
-import { getProject, projects } from '../data/projects.js';
+import { useLanguage } from '../i18n.jsx';
 import NotFound from './NotFound.jsx';
 
 function Node({ node, variant = '' }) {
@@ -47,6 +47,7 @@ function Diagram({ diagram }) {
 }
 
 function Gallery({ images, preview, portrait = false, onOpen }) {
+  const { t } = useLanguage();
   const visible = preview ? images.slice(0, preview) : images;
   const hidden = images.length - visible.length;
   return (
@@ -59,7 +60,7 @@ function Gallery({ images, preview, portrait = false, onOpen }) {
             type="button"
             className="gallery__item"
             onClick={() => onOpen(i)}
-            aria-label={more ? `Ver galería completa, ${images.length} imágenes` : `Ampliar: ${img.alt}`}
+            aria-label={more ? t.caseStudy.fullGallery(images.length) : t.caseStudy.enlarge(img.alt)}
           >
             <img src={img.src} alt={img.alt} loading="lazy" />
             {more ? (
@@ -77,6 +78,7 @@ function Gallery({ images, preview, portrait = false, onOpen }) {
 }
 
 function DeviceDiagram({ device }) {
+  const { t } = useLanguage();
   const { launch, sandbox, system } = device;
   return (
     <div className="device">
@@ -109,7 +111,7 @@ function DeviceDiagram({ device }) {
             </Fragment>
           ))}
           <Arrow vertical />
-          <ul className="files" aria-label="Archivos en el teléfono">
+          <ul className="files" aria-label={t.caseStudy.files}>
             {sandbox.files.map(([name, note]) => (
               <li key={name}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4" /></svg>
@@ -187,9 +189,10 @@ function Flow({ steps, layout }) {
 const gridClass = (items) => (items.length === 4 ? 'decisions decisions--pairs' : 'decisions');
 
 export default function CaseStudy() {
+  const { t, projects } = useLanguage();
   const { slug } = useParams();
   const [open, setOpen] = useState(null);
-  const project = getProject(slug);
+  const project = projects.find((p) => p.slug === slug);
   if (!project) return <NotFound />;
 
   const gallery = project.media?.gallery ?? [];
@@ -208,8 +211,8 @@ export default function CaseStudy() {
           <p className="cs-tagline">{project.tagline}</p>
           {(project.demo || project.repo) && (
             <div className="row">
-              {project.demo && <a href={project.demo} className="btn btn--dark" target="_blank" rel="noreferrer">Probar demo</a>}
-              {project.repo && <a href={project.repo} className="btn btn--outline" target="_blank" rel="noreferrer">Ver código</a>}
+              {project.demo && <a href={project.demo} className="btn btn--dark" target="_blank" rel="noreferrer">{t.caseStudy.demo}</a>}
+              {project.repo && <a href={project.repo} className="btn btn--outline" target="_blank" rel="noreferrer">{t.caseStudy.code}</a>}
             </div>
           )}
         </header>
@@ -234,7 +237,7 @@ export default function CaseStudy() {
                 muted
                 loop
                 playsInline
-                aria-label={`Demo de ${project.name}`}
+                aria-label={t.caseStudy.video(project.name)}
               />
             )}
             {gallery.length > 0 && <Gallery images={gallery} preview={project.media.preview} portrait={project.media.portrait} onOpen={setOpen} />}
@@ -246,20 +249,20 @@ export default function CaseStudy() {
         {project.playground === 'dots' && (
           <section className="cs-block">
             <div className="cs-block__head">
-              <h2>Pruébalo</h2>
-              <p>Cambia el tema, el modo claro u oscuro y el largo de la racha para ver cómo se transforma la pantalla principal de Dots.</p>
+              <h2>{t.caseStudy.tryIt}</h2>
+              <p>{t.caseStudy.tryItText}</p>
             </div>
             <DotsPlayground />
           </section>
         )}
 
         <section className="cs-split">
-          <h2>Cómo nació</h2>
+          <h2>{t.caseStudy.origin}</h2>
           <p>{project.origin}</p>
         </section>
 
         <section className="cs-block">
-          <h2>Arquitectura</h2>
+          <h2>{t.caseStudy.architecture}</h2>
           {project.device ? (
             <div className="card arch-card">
               <DeviceDiagram device={project.device} />
@@ -277,7 +280,7 @@ export default function CaseStudy() {
 
         {project.database && (
           <section className="cs-block">
-            <h2>Base de datos</h2>
+            <h2>{t.caseStudy.database}</h2>
             <div className={`tables${project.database.layout === 'masonry' ? ' tables--masonry' : ''}`}>
               {project.database.tables.map((table) => (
                 <div key={table.name} className="card db-table">
@@ -300,7 +303,7 @@ export default function CaseStudy() {
               ))}
             </div>
             {project.database.relations && (
-              <ul className="relations" aria-label="Relaciones entre tablas">
+              <ul className="relations" aria-label={t.caseStudy.relations}>
                 {project.database.relations.map((r) => <li key={r}>{r}</li>)}
               </ul>
             )}
@@ -317,7 +320,7 @@ export default function CaseStudy() {
 
         {project.decisions?.length > 0 && (
           <section className="cs-block">
-            <h2>Decisiones técnicas</h2>
+            <h2>{t.caseStudy.decisions}</h2>
             <div className={gridClass(project.decisions)}>
               {project.decisions.map(([title, text]) => (
                 <div key={title} className="card decision">
@@ -330,7 +333,7 @@ export default function CaseStudy() {
         )}
 
         <section className="cs-split">
-          <h2>Qué aprendí</h2>
+          <h2>{t.caseStudy.learned}</h2>
           {learned.length > 0 ? (
             <ul className="learned">
               {learned.map((item) =>
@@ -354,10 +357,10 @@ export default function CaseStudy() {
 
         <Link to={`/proyectos/${next.slug}`} className="next">
           <span>
-            <small>Siguiente proyecto</small>
+            <small>{t.caseStudy.next}</small>
             <strong>{next.name}</strong>
           </span>
-          <span>Ver case study →</span>
+          <span>{t.projects.caseStudy}</span>
         </Link>
       </main>
     </div>

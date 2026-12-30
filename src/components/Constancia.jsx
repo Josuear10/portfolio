@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n.jsx';
 
 const TOTAL_DAYS = 45;
 const emptyDays = Array.from({ length: TOTAL_DAYS }, () => ({ level: 0 }));
 
-const plural = (n) => `${n} ${n === 1 ? 'contribución' : 'contribuciones'}`;
-
 // La hora fija evita que la zona horaria desplace la fecha mostrada.
-const formatDate = (date) =>
-  new Date(`${date}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'long' });
+const formatDate = (date, locale) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
 
 export default function Constancia() {
+  const { t } = useLanguage();
   const [days, setDays] = useState(emptyDays);
 
   useEffect(() => {
@@ -29,17 +29,17 @@ export default function Constancia() {
 
   return (
     <div className="card">
-      <span className="tag">Contribuciones</span>
+      <span className="tag">{t.contributions.title}</span>
       <div
         className="dots"
         role="img"
-        aria-label={`Contribuciones en GitHub de los últimos ${TOTAL_DAYS} días`}
+        aria-label={t.contributions.label(TOTAL_DAYS)}
       >
         {days.map((day, i) => (
           <span
             key={day.date ?? i}
             className={`dot dot--l${day.level}`}
-            title={day.date && `${plural(day.count)} · ${formatDate(day.date)}`}
+            title={day.date && `${t.contributions.count(day.count)} · ${formatDate(day.date, t.contributions.locale)}`}
           />
         ))}
       </div>

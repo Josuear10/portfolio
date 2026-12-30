@@ -1,14 +1,15 @@
-import { profile } from '../data/profile.js';
+import { useLanguage } from '../i18n.jsx';
 
 export default function Hero() {
+  const { t, profile } = useLanguage();
   return (
     <section id="inicio" className="hero">
       <h1 className="hero__title">
-        <span>Hola, soy {profile.firstName}.</span>
+        <span>{t.hero.hello} {profile.firstName}.</span>
         <span>
-          <span className="muted">Soy </span>
+          <span className="muted">{t.hero.iAm}</span>
           {profile.role}
-          <span className="muted"> en</span>
+          <span className="muted">{t.hero.in}</span>
         </span>
         <span className="hero__line">
           <span className="accent">{profile.location}.</span>
@@ -16,7 +17,7 @@ export default function Hero() {
         </span>
       </h1>
       <div className="hero__cta">
-        <a href="#contacto" className="btn btn--dark">Hablemos</a>
+        <a href="#contacto" className="btn btn--dark">{t.hero.cta}</a>
         <p>{profile.intro}</p>
       </div>
     </section>
